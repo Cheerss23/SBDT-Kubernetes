@@ -56,13 +56,21 @@ Assert-Check ($replicaClusterIp -eq "None") "Service postgres-replica bertipe He
 
 if (-not $SkipDnsPodTest) {
     Write-Host "Menjalankan uji nslookup internal cluster (busybox)..."
-    $dnsPrimary = kubectl run dns-test-primary -n sbdt --rm --attach=true --restart=Never --image=busybox:1.36 -- nslookup postgres-primary.sbdt.svc.cluster.local 2>&1 | Out-String
-    Write-Host $dnsPrimary
-    Assert-Check ($dnsPrimary -match "postgres-primary\.sbdt\.svc\.cluster\.local") "DNS Discovery postgres-primary.sbdt.svc.cluster.local berhasil"
+    $prevErrPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        kubectl delete pod dns-test-primary dns-test-replica -n sbdt --ignore-not-found 2>$null | Out-Null
+        $dnsPrimary = kubectl run dns-test-primary -n sbdt --rm --attach=true --restart=Never --image=busybox:1.36 -- nslookup postgres-primary.sbdt.svc.cluster.local 2>&1 | Out-String
+        Write-Host $dnsPrimary
+        Assert-Check ($dnsPrimary -match "postgres-primary\.sbdt\.svc\.cluster\.local") "DNS Discovery postgres-primary.sbdt.svc.cluster.local berhasil"
 
-    $dnsReplica = kubectl run dns-test-replica -n sbdt --rm --attach=true --restart=Never --image=busybox:1.36 -- nslookup postgres-replica.sbdt.svc.cluster.local 2>&1 | Out-String
-    Write-Host $dnsReplica
-    Assert-Check ($dnsReplica -match "postgres-replica\.sbdt\.svc\.cluster\.local") "DNS Discovery postgres-replica.sbdt.svc.cluster.local berhasil"
+        $dnsReplica = kubectl run dns-test-replica -n sbdt --rm --attach=true --restart=Never --image=busybox:1.36 -- nslookup postgres-replica.sbdt.svc.cluster.local 2>&1 | Out-String
+        Write-Host $dnsReplica
+        Assert-Check ($dnsReplica -match "postgres-replica\.sbdt\.svc\.cluster\.local") "DNS Discovery postgres-replica.sbdt.svc.cluster.local berhasil"
+    }
+    finally {
+        $ErrorActionPreference = $prevErrPref
+    }
 }
 
 Write-Host "`n[2c] ConfigMap & Secret Terisolasi:" -ForegroundColor Yellow

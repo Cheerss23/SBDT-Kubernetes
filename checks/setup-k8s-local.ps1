@@ -18,9 +18,9 @@ try {
         }
 
         if (-not $SkipBuild) {
-            Write-Host "`n[2/5] Build image sbdt-backend:latest di Docker daemon Minikube..." -ForegroundColor Yellow
-            minikube -p minikube docker-env --shell powershell | Invoke-Expression
+            Write-Host "`n[2/5] Build image sbdt-backend:latest dan load ke Minikube..." -ForegroundColor Yellow
             docker build -t sbdt-backend:latest ./backend
+            minikube -p minikube image load sbdt-backend:latest
         }
     } else {
         if (-not $SkipIngressAddon) {

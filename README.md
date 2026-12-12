@@ -2,19 +2,6 @@
 
 Proyek terintegrasi yang menggabungkan **PostgreSQL 16 (Primary & Read-Replica Streaming Replication)**, **Keycloak 26.0 (OAuth2 / OIDC SSO)**, dan **FastAPI Machine Learning Inference (Random Forest — Iris Dataset)** di atas **Docker Compose** dan **Kubernetes (Minikube)**.
 
-## Arsitektur Sistem
-
-```mermaid
-flowchart TD
-    Client["Client / Browser / PowerShell"] --> Ingress["NGINX Ingress Controller (auth.lokal & api.lokal)"]
-    Ingress -->|"auth.lokal"| Keycloak["Keycloak SSO (OIDC / JWT / JWKS)"]
-    Ingress -->|"api.lokal"| Backend["FastAPI Backend + Random Forest ML"]
-    Backend -.->|"Validasi JWT (JWKS)"| Keycloak
-    Backend -->|"Write Routing (POST /predict)"| Primary["PostgreSQL Primary (StatefulSet + 2Gi PVC)"]
-    Backend -->|"Read Routing (GET /history)"| Replica["PostgreSQL Read-Replica (StatefulSet + 2Gi PVC)"]
-    Primary -->|"Async Streaming Replication"| Replica
-```
-
 ## Panduan Cepat
 
 ### 1. Uji Lokal dengan Docker Compose (Tahap 1 & 3)
@@ -40,4 +27,3 @@ flowchart TD
    .\checks\04-cek-failover-pod.ps1
    ```
 
-Lihat pemetaan lengkap setiap soal terhadap file proyek pada [CHECKLIST-SOAL.md](CHECKLIST-SOAL.md).
