@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-replica
+  namespace: sbdt
+spec:
+  serviceName: postgres-replica
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-replica
+  template:
+    metadata:
+      labels:
+        app: postgres-replica
+    spec:
+      containers:
+        - name: postgres-replica
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - /replica/replica-entrypoint.sh
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: PRIMARY_HOST
+              value: postgres-primary
+            - name: PRIMARY_PORT
+              value: "5432"
+            - name: REPLICATION_USER
+              valueFrom:
+                secretKeyRef:
+                  name: sbdt-secret
+                  key: REPLICATION_USER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sbdt-secret
+                  key: REPLICATION_PASSWORD
+          volumeMounts:
+            - name: replica-storage
+              mountPath: /var/lib/postgresql/data
+            - name: replica-init
+              mountPath: /replica
+              readOnly: true
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-p", "5432", "-U", "app_user", "-d", "sbdt_db"]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 5
+      volumes:
+        - name: replica-init
+          configMap:
+            name: postgres-replica-init
+            defaultMode: 0755
+  volumeClaimTemplates:
+    - metadata:
+        name: replica-storage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi

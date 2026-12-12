@@ -1,0 +1,68 @@
+{
+  "realm": "uts-sbdt",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "sbdt-api",
+      "name": "SBDT Integrated Inference API Client",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://api.lokal/*",
+        "http://localhost:8000/*",
+        "http://127.0.0.1:8000/*"
+      ],
+      "webOrigins": [
+        "http://api.lokal",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "sbdt-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "sbdt-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "mahasiswa",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mahasiswa",
+      "lastName": "SBDT",
+      "email": "mahasiswa@sbdt.lokal",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "@dmin123",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

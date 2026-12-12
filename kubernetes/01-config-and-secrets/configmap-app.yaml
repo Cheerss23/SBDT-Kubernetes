@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sbdt-config
+  namespace: sbdt
+data:
+  DB_WRITE_HOST: "postgres-primary"
+  DB_READ_HOST: "postgres-replica"
+  DB_PORT: "5432"
+  DB_NAME: "sbdt_db"
+  KEYCLOAK_ISSUER: "http://auth.lokal/realms/uts-sbdt"
+  KEYCLOAK_JWKS_URL: "http://keycloak:8080/realms/uts-sbdt/protocol/openid-connect/certs"
+  KEYCLOAK_AUDIENCE: "sbdt-api"
+  SWAGGER_AUTH_URL: "http://auth.lokal/realms/uts-sbdt/protocol/openid-connect/auth"
+  SWAGGER_TOKEN_URL: "http://auth.lokal/realms/uts-sbdt/protocol/openid-connect/token"
